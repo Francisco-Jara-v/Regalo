@@ -1,0 +1,658 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Navidad! | Invitación Mägo de Oz</title>
+    
+    <!-- Tailwind CSS para diseño responsivo y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cinzel Decorative, Cinzel y Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Montserrat:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <!-- Configuración de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#0b0b10',
+                        gold: {
+                            light: '#f3d87d',
+                            DEFAULT: '#d4af37',
+                            dark: '#997a15',
+                        },
+                        amberGlow: '#f59e0b',
+                        crimson: {
+                            DEFAULT: '#8b1e24',
+                            dark: '#540e12',
+                        }
+                    },
+                    fontFamily: {
+                        epic: ['"Cinzel Decorative"', 'serif'],
+                        serifTitle: ['"Cinzel"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos base y scrollbar personalizada */
+        body {
+            background-color: #0b0b10;
+            color: #f3f4f6;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(139, 30, 36, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 10% 80%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(139, 30, 36, 0.15) 0%, transparent 40%);
+        }
+
+        /* Canvas de fondo para partículas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Brillo dorado metálico en textos */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 200% auto;
+            animation: shineText 5s linear infinite;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
+        }
+
+        /* Animación de pulso para el sello mágico */
+        @keyframes magicPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.4), inset 0 0 15px rgba(245, 158, 11, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.8), inset 0 0 25px rgba(245, 158, 11, 0.6); }
+        }
+
+        .magic-seal {
+            animation: magicPulse 3s infinite ease-in-out;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .magic-seal:hover {
+            transform: scale(1.05);
+        }
+
+        /* Efecto 3D para el Boleto Dorado */
+        .ticket-container {
+            perspective: 1200px;
+        }
+
+        .golden-ticket {
+            background: linear-gradient(135deg, #1a150b 0%, #2a200d 45%, #181208 100%);
+            border: 2px solid #d4af37;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.25);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Destello holográfico sobre el ticket */
+        .golden-ticket::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0) 40%,
+                rgba(212, 175, 55, 0.25) 50%,
+                rgba(255, 255, 255, 0) 60%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: ticketGlare 6s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes ticketGlare {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+
+        /* Estilo de muescas laterales para el boleto */
+        .ticket-notch-left, .ticket-notch-right {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #0b0b10;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            border: 2px solid #d4af37;
+        }
+        .ticket-notch-left { left: -17px; }
+        .ticket-notch-right { right: -17px; }
+
+        /* Código de barras decorativo CSS */
+        .barcode {
+            height: 45px;
+            width: 100%;
+            background-image: linear-gradient(
+                90deg,
+                #d4af37 0%, #d4af37 2%, transparent 2%, transparent 4%,
+                #d4af37 4%, #d4af37 5%, transparent 5%, transparent 8%,
+                #d4af37 8%, #d4af37 12%, transparent 12%, transparent 14%,
+                #d4af37 14%, #d4af37 15%, transparent 15%, transparent 18%,
+                #d4af37 18%, #d4af37 22%, transparent 22%, transparent 23%,
+                #d4af37 23%, #d4af37 26%, transparent 26%, transparent 29%,
+                #d4af37 29%, #d4af37 30%, transparent 30%, transparent 34%,
+                #d4af37 34%, #d4af37 38%, transparent 38%, transparent 40%,
+                #d4af37 40%, #d4af37 41%, transparent 41%, transparent 44%,
+                #d4af37 44%, #d4af37 48%, transparent 48%, transparent 51%,
+                #d4af37 51%, #d4af37 53%, transparent 53%, transparent 55%,
+                #d4af37 55%, #d4af37 60%, transparent 60%, transparent 63%,
+                #d4af37 63%, #d4af37 64%, transparent 64%, transparent 67%,
+                #d4af37 67%, #d4af37 72%, transparent 72%, transparent 75%,
+                #d4af37 75%, #d4af37 76%, transparent 76%, transparent 80%,
+                #d4af37 80%, #d4af37 84%, transparent 84%, transparent 86%,
+                #d4af37 86%, #d4af37 88%, transparent 88%, transparent 91%,
+                #d4af37 91%, #d4af37 95%, transparent 95%, transparent 97%,
+                #d4af37 97%, #d4af37 100%
+            );
+            opacity: 0.85;
+        }
+
+        /* Estilo de pergamino oscuro */
+        .parchment-card {
+            background: linear-gradient(180deg, rgba(28, 20, 22, 0.9) 0%, rgba(16, 13, 18, 0.95) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6), 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Transiciones de pantallas */
+        .fade-out {
+            opacity: 0;
+            transform: scale(1.1);
+            pointer-events: none;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center relative">
+
+    <!-- Canvas de fondo (Brasas doradas y confeti de explosión) -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- ==========================================
+         PANTALLA 1: REGALO DE NAVIDAD (INICIAL)
+         ========================================== -->
+    <div id="gift-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center bg-obsidian transition-all duration-1000">
+        <!-- Adorno navideño / celta superior -->
+        <div class="mb-6 text-gold opacity-80 flex items-center gap-3">
+            <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-gold"></span>
+            <svg class="w-8 h-8 text-amberGlow" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/>
+            </svg>
+            <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-gold"></span>
+        </div>
+
+        <p class="font-serifTitle text-gold-light tracking-[0.25em] uppercase text-xs sm:text-sm mb-3">
+            Una magia especial te aguarda
+        </p>
+        
+        <h1 class="font-epic text-3xl sm:text-5xl md:text-6xl text-gold-gradient mb-6 leading-tight">
+            ¡Feliz Navidad!
+        </h1>
+
+        <p class="text-gray-300 max-w-md text-sm sm:text-base mb-10 leading-relaxed font-light">
+            Tienes una sorpresa épica esperándote. Prepárate para alzar tu copa, seguir el camino de baldosas amarillas y vivir una noche inolvidable.
+        </p>
+
+        <!-- Sello / Botón mágico para abrir -->
+        <button id="open-gift-btn" class="magic-seal relative group px-10 py-5 rounded-full bg-gradient-to-b from-crimson to-crimson-dark border-2 border-gold text-gold-light font-serifTitle tracking-widest uppercase text-sm sm:text-base font-bold cursor-pointer focus:outline-none">
+            <span class="relative z-10 flex items-center gap-3">
+                <svg class="w-5 h-5 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
+                </svg>
+                Abrir mi regalo
+            </span>
+        </button>
+
+        <p class="mt-8 text-xs text-gray-500 font-serifTitle tracking-widest">
+            Toca el sello para romper el hechizo
+        </p>
+    </div>
+
+    <!-- ==========================================
+         PANTALLA 2: INVITACIÓN Y BOLETO DORADO
+         ========================================== -->
+    <main id="main-content" class="hidden relative z-10 w-full max-w-4xl mx-auto px-4 py-12 sm:py-16 flex flex-col items-center">
+        
+        <!-- Encabezado principal -->
+        <header class="text-center mb-10 fade-in-up">
+            <span class="inline-block px-4 py-1 rounded-full bg-crimson/40 border border-gold/40 text-gold-light text-xs font-serifTitle tracking-[0.2em] uppercase mb-4">
+                Edición Especial de Navidad
+            </span>
+            <h2 class="font-epic text-3xl sm:text-5xl md:text-6xl text-gold-gradient mb-3 drop-shadow-lg">
+                Mägo de Oz
+            </h2>
+            <p id="ui-gira" class="font-serifTitle text-amberGlow tracking-[0.15em] uppercase text-sm sm:text-lg">
+                <!-- Se llena con JS -->
+            </p>
+        </header>
+
+        <!-- Boleto Dorado Digital (Con efecto 3D Tilt) -->
+        <section class="ticket-container w-full max-w-2xl mb-12 fade-in-up" style="animation-delay: 0.15s;">
+            <div id="golden-ticket" class="golden-ticket rounded-2xl p-1 sm:p-2">
+                <!-- Muescas laterales -->
+                <div class="ticket-notch-left hidden sm:block"></div>
+                <div class="ticket-notch-right hidden sm:block"></div>
+
+                <!-- Marco interior ornamentado -->
+                <div class="relative z-10 border border-gold/40 rounded-xl p-5 sm:p-8 flex flex-col sm:flex-row gap-6 justify-between items-center">
+                    
+                    <!-- Datos principales del concierto (Izquierda) -->
+                    <div class="w-full sm:w-2/3 text-center sm:text-left border-b sm:border-b-0 sm:border-r border-gold/30 pb-6 sm:pb-0 sm:pr-6">
+                        <div class="flex items-center justify-center sm:justify-start gap-2 mb-3">
+                            <span class="w-2 h-2 rounded-full bg-amberGlow animate-pulse"></span>
+                            <span class="text-[11px] font-serifTitle tracking-[0.25em] text-gold uppercase">Entrada VIP Digital</span>
+                        </div>
+                        
+                        <h3 class="font-epic text-2xl sm:text-3xl text-gold-light mb-1">Mägo de Oz</h3>
+                        <p id="ticket-gira" class="text-xs sm:text-sm text-amberGlow font-serifTitle tracking-wider mb-5"></p>
+
+                        <div class="grid grid-cols-2 gap-4 text-left mb-5 bg-black/40 p-3.5 rounded-lg border border-gold/20">
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase tracking-wider">Fecha</p>
+                                <p id="ticket-fecha" class="text-xs sm:text-sm font-semibold text-white"></p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-400 uppercase tracking-wider">Hora</p>
+                                <p id="ticket-hora" class="text-xs sm:text-sm font-semibold text-white"></p>
+                            </div>
+                            <div class="col-span-2">
+                                <p class="text-[10px] text-gray-400 uppercase tracking-wider">Lugar</p>
+                                <p id="ticket-lugar" class="text-xs sm:text-sm font-semibold text-gold-light"></p>
+                                <p id="ticket-ciudad" class="text-[11px] text-gray-300"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sector y código de barras (Derecha) -->
+                    <div class="w-full sm:w-1/3 flex flex-col items-center justify-center text-center">
+                        <p class="text-[10px] text-gray-400 uppercase tracking-[0.2em] mb-1">Sector / Acceso</p>
+                        <p id="ticket-sector" class="font-serifTitle text-sm sm:text-base font-bold text-gold-gradient mb-4 px-2 py-1 border border-gold/30 rounded bg-black/40 w-full"></p>
+                        
+                        <div class="w-full max-w-[160px] mb-2">
+                            <div class="barcode rounded-sm"></div>
+                        </div>
+                        <p class="text-[10px] font-mono text-gold/70 tracking-[0.2em]">OZ-20MAR-2027-CAUPOLICAN</p>
+                    </div>
+
+                </div>
+            </div>
+            <p class="text-center text-[11px] text-gray-500 mt-3 italic">
+                * Mueve el cursor sobre el boleto (o inclina tu mirada) para ver el reflejo dorado.
+            </p>
+        </section>
+
+        <!-- Cuenta Regresiva -->
+        <section class="w-full max-w-2xl mb-12 fade-in-up" style="animation-delay: 0.3s;">
+            <p class="text-center font-serifTitle text-xs sm:text-sm tracking-[0.2em] text-gold uppercase mb-4">
+                Faltan para el concierto
+            </p>
+            <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center">
+                <div class="parchment-card rounded-xl p-3 sm:p-4">
+                    <span id="cd-days" class="block font-epic text-2xl sm:text-4xl text-gold-light">00</span>
+                    <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest">Días</span>
+                </div>
+                <div class="parchment-card rounded-xl p-3 sm:p-4">
+                    <span id="cd-hours" class="block font-epic text-2xl sm:text-4xl text-gold-light">00</span>
+                    <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest">Horas</span>
+                </div>
+                <div class="parchment-card rounded-xl p-3 sm:p-4">
+                    <span id="cd-minutes" class="block font-epic text-2xl sm:text-4xl text-gold-light">00</span>
+                    <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest">Min</span>
+                </div>
+                <div class="parchment-card rounded-xl p-3 sm:p-4">
+                    <span id="cd-seconds" class="block font-epic text-2xl sm:text-4xl text-amberGlow">00</span>
+                    <span class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-widest">Seg</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dedicatoria Navideña (Pergamino Oscuro) -->
+        <section class="w-full max-w-2xl mb-10 fade-in-up" style="animation-delay: 0.45s;">
+            <div class="parchment-card rounded-2xl p-6 sm:p-10 relative text-center">
+                <!-- Comillas decorativas -->
+                <div class="text-gold/30 font-epic text-5xl absolute top-2 left-4 leading-none">“</div>
+                <h4 class="font-serifTitle text-gold text-sm sm:text-base tracking-[0.15em] uppercase mb-4">
+                    Un mensaje para ti
+                </h4>
+                <p id="ui-mensaje" class="text-gray-200 text-sm sm:text-base leading-relaxed italic font-light mb-2">
+                    <!-- Se llena con JS -->
+                </p>
+                <div class="text-gold/30 font-epic text-5xl absolute bottom-0 right-4 leading-none">”</div>
+            </div>
+        </section>
+
+        <!-- Botones de Acción -->
+        <section class="w-full max-w-xl flex flex-col sm:flex-row gap-4 justify-center fade-in-up" style="animation-delay: 0.6s;">
+            <button id="btn-calendar" class="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-obsidian font-serifTitle font-bold text-xs sm:text-sm tracking-wider uppercase shadow-lg shadow-gold/20 hover:brightness-110 transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Agregar a mi calendario (.ics)
+            </button>
+
+            <a id="btn-maps" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-crimson/80 hover:bg-crimson border border-gold/40 text-gold-light font-serifTitle font-bold text-xs sm:text-sm tracking-wider uppercase shadow-lg transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                Ver ubicación en Maps
+            </a>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-14 text-center text-gray-500 text-xs font-serifTitle tracking-widest">
+            <p>¡Que la música nunca deje de sonar! • Navidad 2026</p>
+        </footer>
+    </main>
+
+    <!-- ==========================================
+         LÓGICA Y CONFIGURACIÓN JAVASCRIPT
+         ========================================== -->
+    <script>
+        /**
+         * ==========================================================
+         * ZONA DE PERSONALIZACIÓN (EDITA SOLO ESTOS DATOS)
+         * ==========================================================
+         * Cambia los valores entre comillas por los de tu concierto
+         * y regalo antes de subir este archivo a GitHub Pages.
+         */
+        const CONFIG = {
+            tituloGira: "Gira Mágica • Noche de Folk & Metal",
+            // Formato ISO para la cuenta regresiva y el archivo .ics (YYYY-MM-DDTHH:mm:ss)
+            fechaConciertoISO: "2027-03-20T20:00:00",
+            fechaTexto: "20 de Marzo, 2027",
+            horaTexto: "20:00 hrs",
+            lugar: "Teatro Caupolicán",
+            ciudad: "San Diego 850, Santiago",
+            sector: "Cancha",
+            enlaceMaps: "https://maps.google.com/?q=Teatro+Caupolicán,+San+Diego+850,+Santiago,+Chile",
+            mensajeNavidad: "En esta Navidad quería regalarte algo que no se guarda en una caja, sino en la memoria para siempre. Prepárate para cantar a todo pulmón, sentir la magia de las gaitas y los violines, y vivir juntos una noche épica con Mägo de Oz. ¡Feliz Navidad!"
+        };
+
+        // ----------------------------------------------------------
+        // 1. INICIALIZAR TEXTOS EN LA INTERFAZ
+        // ----------------------------------------------------------
+        function loadConfigData() {
+            document.getElementById('ui-gira').textContent = CONFIG.tituloGira;
+            document.getElementById('ticket-gira').textContent = CONFIG.tituloGira;
+            document.getElementById('ticket-fecha').textContent = CONFIG.fechaTexto;
+            document.getElementById('ticket-hora').textContent = CONFIG.horaTexto;
+            document.getElementById('ticket-lugar').textContent = CONFIG.lugar;
+            document.getElementById('ticket-ciudad').textContent = CONFIG.ciudad;
+            document.getElementById('ticket-sector').textContent = CONFIG.sector;
+            document.getElementById('ui-mensaje').textContent = CONFIG.mensajeNavidad;
+            document.getElementById('btn-maps').href = CONFIG.enlaceMaps;
+        }
+
+        // ----------------------------------------------------------
+        // 2. SISTEMA DE PARTÍCULAS Y EXPLOSIÓN DORADA (CANVAS)
+        // ----------------------------------------------------------
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let burstParticles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Ember {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 10;
+                this.size = Math.random() * 2.5 + 0.8;
+                this.speedY = Math.random() * 0.6 + 0.2;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.7 + 0.2;
+                this.color = Math.random() > 0.3 ? '#d4af37' : '#f59e0b';
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+            }
+        }
+
+        class Spark {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 12 + 3;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.size = Math.random() * 4 + 1.5;
+                this.life = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                const colors = ['#fcf6ba', '#d4af37', '#f59e0b', '#8b1e24'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.15; // Gravedad ligera
+                this.vx *= 0.98;
+                this.life -= this.decay;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = Math.max(0, this.life);
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+            }
+        }
+
+        // Crear brasas ambientales
+        for (let i = 0; i < 60; i++) {
+            particles.push(new Ember());
+        }
+
+        function triggerGoldenBurst() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            for (let i = 0; i < 140; i++) {
+                burstParticles.push(new Spark(centerX, centerY));
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            burstParticles = burstParticles.filter(s => s.life > 0);
+            burstParticles.forEach(s => {
+                s.update();
+                s.draw();
+            });
+
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // ----------------------------------------------------------
+        // 3. TRANSICIÓN DE PANTALLA (ABRIR REGALO)
+        // ----------------------------------------------------------
+        document.getElementById('open-gift-btn').addEventListener('click', () => {
+            triggerGoldenBurst();
+            const giftScreen = document.getElementById('gift-screen');
+            const mainContent = document.getElementById('main-content');
+
+            giftScreen.classList.add('fade-out');
+            
+            setTimeout(() => {
+                giftScreen.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 650);
+        });
+
+        // ----------------------------------------------------------
+        // 4. EFECTO 3D TILT EN EL BOLETO DORADO
+        // ----------------------------------------------------------
+        const ticket = document.getElementById('golden-ticket');
+        const ticketContainer = document.querySelector('.ticket-container');
+
+        ticketContainer.addEventListener('mousemove', (e) => {
+            const rect = ticket.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            
+            const rotateX = ((y - centerY) / centerY) * -10;
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            ticket.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        });
+
+        ticketContainer.addEventListener('mouseleave', () => {
+            ticket.style.transform = `rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+        });
+
+        // ----------------------------------------------------------
+        // 5. CUENTA REGRESIVA EN TIEMPO REAL
+        // ----------------------------------------------------------
+        function updateCountdown() {
+            const targetDate = new Date(CONFIG.fechaConciertoISO).getTime();
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                document.getElementById('cd-days').textContent = "00";
+                document.getElementById('cd-hours').textContent = "00";
+                document.getElementById('cd-minutes').textContent = "00";
+                document.getElementById('cd-seconds').textContent = "00";
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // ----------------------------------------------------------
+        // 6. GENERADOR DE ARCHIVO .ICS (CALENDARIO)
+        // ----------------------------------------------------------
+        document.getElementById('btn-calendar').addEventListener('click', () => {
+            const start = new Date(CONFIG.fechaConciertoISO);
+            const end = new Date(start.getTime() + (3 * 60 * 60 * 1000)); // Duración estimada: 3 horas
+
+            const formatICSDate = (date) => {
+                return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            };
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Invitacion Navidena//Mago de Oz//ES',
+                'BEGIN:VEVENT',
+                `DTSTART:${formatICSDate(start)}`,
+                `DTEND:${formatICSDate(end)}`,
+                `SUMMARY:Concierto de Mägo de Oz - ${CONFIG.tituloGira}`,
+                `DESCRIPTION:¡Regalo de Navidad! Concierto de Mägo de Oz. Sector: ${CONFIG.sector}.`,
+                `LOCATION:${CONFIG.lugar}, ${CONFIG.ciudad}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'Concierto-Mago-de-Oz.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+
+        // Iniciar todo al cargar la ventana
+        window.onload = function() {
+            loadConfigData();
+            animateCanvas();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        };
+    </script>
+</body>
+</html>
+```
