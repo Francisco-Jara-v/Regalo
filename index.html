@@ -415,7 +415,7 @@
             ciudad: "San Diego 850, Santiago",
             sector: "Cancha",
             enlaceMaps: "https://maps.google.com/?q=Teatro+Caupolicán,+San+Diego+850,+Santiago,+Chile",
-            mensajeNavidad: "En esta Navidad quería regalarte algo que no se guarda en una caja, sino en la memoria para siempre. Prepárate para cantar a todo pulmón, sentir la magia de las gaitas y los violines, y vivir juntos una noche épica con Mägo de Oz. ¡Feliz Navidad!"
+            mensajeNavidad: "En esta Navidad quería regalarte algo que no se guarda en una caja, sino en la memoria para siempre. Prepárate para cantar a todo pulmón, sentir la magia de las gaitas y los violines, y vivir una noche épica con Mägo de Oz. ¡Feliz Navidad!"
         };
 
         // ----------------------------------------------------------
@@ -614,7 +614,7 @@
         // ----------------------------------------------------------
         document.getElementById('btn-calendar').addEventListener('click', () => {
             const start = new Date(CONFIG.fechaConciertoISO);
-            const end = new Date(start.getTime() + (3 * 60 * 60 * 1000)); // Duración estimada: 3 horas
+            const end = new Date(start.getTime() + (8 * 60 * 60 * 1000)); // Duración estimada: 3 horas
 
             const formatICSDate = (date) => {
                 return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
